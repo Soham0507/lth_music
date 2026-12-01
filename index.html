@@ -345,14 +345,14 @@ footer a.req{color:var(--sky);text-decoration:none;font-weight:600}
 /* ============ CONFIG — edit for the real event ============ */
 const CONFIG = {
   tz: 'America/Chicago',
-  showLenSec: 360,                       // length of the music mix / show
+  showLenSec: 396,                       // length of the music mix / show (6:36, the real FragmentNine track)
   // Show start times (local Chicago). 5:00–9:00 PM, every 30 min.
   schedule: ['17:00','17:30','18:00','18:30','19:00','19:30','20:00','20:30','21:00'],
-  // The mix that plays at each show. For the real event use ONE licensed mix for every slot:
-  //   singleMix: 'audio/holiday-mix.mp3'
-  // These 3 originals rotate so the demo has variety:
+  // These 3 originals rotate when singleMix is null — kept only as a fallback:
   tracks: ['audio/track1.mp3','audio/track2.mp3','audio/track3.mp3','audio/Justin-Timberlake-SnapYT.App.m4a','audio/Nat-King-Cole-SnapYT.App.m4a'],
-  singleMix: null,                       // set to a path to force one mix for every show
+  // The real licensed mix from FragmentNine (Hank), converted from the 100MB source WAV
+  // to a 9.3MB MP3 for streaming — plays at every show now instead of the rotation above.
+  singleMix: 'audio/holiday-mix.mp3',
   // sponsorVideo: 'assets/miller.mp4',  // optional: drop a Miller Lite clip to play between shows
   bookingDates: ['2026-12-23','2026-12-24','2026-12-25','2026-12-26','2026-12-27','2026-12-28','2026-12-29','2026-12-30'],
 };
