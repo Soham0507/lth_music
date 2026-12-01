@@ -3,7 +3,7 @@
   "configurations": [
     {
       "name": "hoan-listen-along",
-      "runtimeExecutable": "python",
+      "runtimeExecutable": "py",
       "runtimeArgs": ["-m", "http.server", "8765"],
       "port": 8765
     }
