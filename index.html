@@ -237,12 +237,14 @@ footer a.req{color:var(--sky);text-decoration:none;font-weight:600}
         <label class="bk-field"><span>Email</span>
           <div class="bk-input"><i aria-hidden="true">✉️</i><input type="email" id="bkEmail" required autocomplete="email" placeholder="you@example.com"></div>
         </label>
+        <!-- TEMP: free date/time inputs for testing (any date/time, not just the real event window).
+             Swap back to the <select> dropdowns built from CONFIG.bookingDates/CONFIG.schedule before launch. -->
         <div class="bk-row">
           <label class="bk-field"><span>Night</span>
-            <div class="bk-input"><i aria-hidden="true">📅</i><select id="bkDate" required></select></div>
+            <div class="bk-input"><i aria-hidden="true">📅</i><input type="date" id="bkDate" required></div>
           </label>
           <label class="bk-field"><span>Show time</span>
-            <div class="bk-input"><i aria-hidden="true">🕔</i><select id="bkTime" required></select></div>
+            <div class="bk-input"><i aria-hidden="true">🕔</i><input type="time" id="bkTime" required></div>
           </label>
         </div>
         <button type="submit" class="btn bk-submit"><span class="tri">🎟️</span> Reserve my spot</button>
@@ -544,9 +546,13 @@ function fmtDateLabel(iso){ // '2026-12-23' -> 'Wed, Dec 23'
   return d.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
 }
 function populateBookingForm(){
-  const dateSel = $('#bkDate'), timeSel = $('#bkTime');
-  dateSel.innerHTML = CONFIG.bookingDates.map(d=>`<option value="${d}">${fmtDateLabel(d)}</option>`).join('');
-  timeSel.innerHTML = CONFIG.schedule.map(t=>`<option value="${t}">${fmtClock(toSec(t))}</option>`).join('');
+  // TEMP: default the free date/time inputs to "today, 10 minutes from now" so a test
+  // booking can actually trigger a reminder email soon instead of weeks away.
+  const dateInput = $('#bkDate'), timeInput = $('#bkTime');
+  if(dateInput.value || timeInput.value) return; // don't clobber what the tester already picked
+  const soon = new Date(Date.now() + 10*60*1000);
+  dateInput.value = `${soon.getFullYear()}-${pad(soon.getMonth()+1)}-${pad(soon.getDate())}`;
+  timeInput.value = `${pad(soon.getHours())}:${pad(soon.getMinutes())}`;
 }
 function setBkStatus(kind, html){
   const status = $('#bkStatus');
