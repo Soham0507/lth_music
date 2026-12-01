@@ -8,19 +8,20 @@
 //   SUPABASE_URL               e.g. https://mrliqqlmhzjshkdfzbwo.supabase.co
 //   SUPABASE_SERVICE_ROLE_KEY  Project Settings -> API -> service_role key (NOT the public key)
 //   RESEND_API_KEY             Resend dashboard -> API Keys
-//   REMINDER_FROM_EMAIL        e.g. "Holiday Lites on the Hoan <reminders@yourdomain.com>"
-//                              (must be on a domain verified in Resend)
 // Optional:
+//   REMINDER_FROM_EMAIL        default below; must be on a domain verified in Resend
 //   REMINDER_LEAD_MINUTES      default 15
 //   CRON_SECRET                if set, requests must send "Authorization: Bearer <value>"
 //                              (Vercel adds this automatically for its own Cron calls once
 //                              CRON_SECRET is set as a project env var)
 
+const DEFAULT_FROM_EMAIL = 'Holiday Lites on the Hoan <erika@lightthehoan.com>';
+
 module.exports = async (req, res) => {
   const SUPABASE_URL = process.env.SUPABASE_URL;
   const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const RESEND_KEY = process.env.RESEND_API_KEY;
-  const FROM_EMAIL = process.env.REMINDER_FROM_EMAIL;
+  const FROM_EMAIL = process.env.REMINDER_FROM_EMAIL || DEFAULT_FROM_EMAIL;
   const LEAD_MINUTES = Number(process.env.REMINDER_LEAD_MINUTES || 15);
   const CRON_SECRET = process.env.CRON_SECRET;
 
@@ -28,8 +29,8 @@ module.exports = async (req, res) => {
     const auth = req.headers['authorization'] || '';
     if (auth !== `Bearer ${CRON_SECRET}`) return res.status(401).json({ error: 'Unauthorized' });
   }
-  if (!SUPABASE_URL || !SERVICE_KEY || !RESEND_KEY || !FROM_EMAIL) {
-    return res.status(500).json({ error: 'Missing required environment variables (SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, REMINDER_FROM_EMAIL)' });
+  if (!SUPABASE_URL || !SERVICE_KEY || !RESEND_KEY) {
+    return res.status(500).json({ error: 'Missing required environment variables (SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY)' });
   }
 
   // "now" in Chicago, as a date + minutes-since-midnight (matches the site's own clock)
