@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta charset="utf-8">
-<title>Hoan Listen Along (Copy)</title>
+<title>Holiday Lites on the Hoan</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap">
@@ -168,7 +168,10 @@ footer a.req{color:var(--sky);text-decoration:none;font-weight:600}
   box-shadow:0 14px 40px rgba(0,0,0,.6);animation:fade .4s ease}
 #unlock.on{display:flex}
 
-#timeSection{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}
+#timeSection{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;
+  position:sticky;top:calc(68px + env(safe-area-inset-top,0px));z-index:30}
+.wait-hint{margin-top:10px;color:var(--muted);font-size:13.5px}
+.wait-hint a{color:var(--gold-soft);font-weight:700;text-decoration:none}
 
 /* booking -> time-section transition */
 @keyframes popOut{ from{opacity:1;transform:scale(1)} to{opacity:0;transform:scale(.9)} }
@@ -176,6 +179,35 @@ footer a.req{color:var(--sky);text-decoration:none;font-weight:600}
 .card-book{transition:margin .4s ease}
 .card-book.bk-leaving{animation:popOut .45s cubic-bezier(.4,0,.2,1) forwards;pointer-events:none}
 #timeSection.bk-entering{animation:popIn .5s cubic-bezier(.2,0,.2,1) both}
+
+/* donate / dedicate sections */
+.card-donate{text-align:left;margin:20px auto 0}
+.card-donate h2,.card-donate h3{margin:0 0 8px;font-family:var(--display);font-weight:600}
+.card-donate h2{font-size:clamp(24px,6vw,32px)}
+.card-donate h3{font-size:20px}
+.card-donate .lede{text-align:left;margin:0 0 18px;max-width:50ch}
+.donate-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
+.tier{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--fg);
+  background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:14px;padding:14px 8px;
+  transition:border-color .15s ease,background .15s ease}
+.tier:hover{border-color:var(--gold);background:rgba(255,201,74,.08)}
+.tier b{font-family:var(--display);font-size:22px;font-weight:600}
+.tier span{font-size:10.5px;color:var(--muted);text-align:center}
+.gift-link{display:block;text-align:center;margin-top:12px;color:var(--muted);font-size:13.5px;text-decoration:none}
+.gift-link:hover{color:var(--gold-soft)}
+
+/* email sign-up */
+.es-row{display:flex;gap:10px;align-items:stretch}
+.es-row .bk-input{flex:1}
+.es-row .btn{white-space:nowrap;padding:0 22px}
+
+/* floating dedicate button */
+.dedicate-fab{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  z-index:45;display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;font-size:13.5px;
+  color:#1a1204;background:linear-gradient(180deg,var(--gold-soft),var(--gold));padding:13px 19px;border-radius:999px;
+  box-shadow:0 14px 34px -8px rgba(255,201,74,.6);transition:transform .12s ease}
+.dedicate-fab:hover{transform:translateY(-1px)}
+.dedicate-fab[hidden]{display:none}
 
 @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
 </style>
@@ -219,13 +251,13 @@ footer a.req{color:var(--sky);text-decoration:none;font-weight:600}
     </section>
 
     <div id="timeSection">
-      <div class="eyebrow"><span class="dot"></span>Holidays at the Hoan · Dec 23–30</div>
+      <div class="eyebrow"><span class="dot"></span>Holiday Lites on the Hoan · Dec 23–30</div>
 
       <!-- LIVE -->
       <section class="card" id="card-live" hidden>
         <div class="livepill"><span class="blink"></span>Live now</div>
         <div class="show-name" id="liveName">Tonight's Show</div>
-        <div class="show-sub" id="liveSub">Holidays at the Hoan</div>
+        <div class="show-sub" id="liveSub">Holiday Lites on the Hoan</div>
         <canvas id="viz"></canvas>
         <div class="prog"><span id="elapsed">0:00</span><div class="track"><i id="trackFill"></i></div><span id="remain">-6:00</span></div>
         <div class="livebar" style="justify-content:center">
@@ -237,20 +269,58 @@ footer a.req{color:var(--sky);text-decoration:none;font-weight:600}
       <section class="card" id="card-wait" hidden>
         <div class="count-lbl" id="waitLbl">Next show in</div>
         <div class="count-big" id="waitCount">00:00</div>
+        <div class="wait-hint" id="waitHint" hidden></div>
         <div class="sponsor" id="sponsor">
-          <div class="slide" data-s="0"><div class="ml"><img src="assets/miller_lite.png" alt="Miller Lite"></div><div class="sm">Grab a Miller Lite and keep your sound up — the next show starts soon.</div><div class="tag">Celebrate responsibly · 21+</div></div>
-          <div class="slide" data-s="1"><div class="big">Holidays at the Hoan</div><div class="sm">Synchronized light shows every half hour, 5–10&nbsp;PM nightly through Dec 30.</div></div>
+          <div class="slide" data-s="0"><div class="ml"><img src="assets/miller_lite.png" alt="Miller Lite"></div><div class="sm">Presented by Miller Lite — thanks for lighting up the holidays with us.</div><div class="tag">Enjoy the show responsibly · Don't drink and drive · 21+</div></div>
+          <div class="slide" data-s="1"><div class="big">Holiday Lites on the Hoan</div><div class="sm">Synchronized light shows every half hour, 5–9&nbsp;PM nightly through Dec 30.</div></div>
           <div class="slide" data-s="2"><div class="tag">Up next</div><div class="big" id="waitNextTime">—</div><div class="sm">Keep this page open — it starts automatically.</div></div>
-          <div class="slide" data-s="3"><div class="big">Share the night</div><div class="sm">Tag your view of the bridge <b style="color:var(--gold-soft)">#HolidaysAtTheHoan</b></div></div>
+          <div class="slide" data-s="3"><div class="big">Share the night</div><div class="sm">Tag your view of the bridge <b style="color:var(--gold-soft)">#HolidayLitesOnTheHoan</b></div></div>
           <div class="dots" id="dots"></div>
         </div>
       </section>
     </div>
   </main>
 
+  <!-- DEDICATE A BULB — the main donation ask -->
+  <section class="card card-donate" id="dedicate">
+    <h2>Dedicate <em style="font-style:italic;color:var(--gold-soft)">a bulb</em></h2>
+    <p class="lede">Enjoying the light show? Make your mark on the Milwaukee skyline — light a bulb for someone you love this holiday season. ($25 lights a bulb for one night.)</p>
+    <div class="donate-tiers">
+      <a class="tier" data-track="dedicate_tier_25" href="https://lightthehoan.com/?add-to-cart=11715" target="_blank" rel="noopener"><b>$25</b><span>Dedicate a bulb</span></a>
+      <a class="tier" data-track="dedicate_tier_50" href="https://lightthehoan.com/?add-to-cart=2262" target="_blank" rel="noopener"><b>$50</b><span>Dedicate a bulb</span></a>
+      <a class="tier" data-track="dedicate_tier_100" href="https://lightthehoan.com/?add-to-cart=2265" target="_blank" rel="noopener"><b>$100</b><span>Dedicate a bulb</span></a>
+    </div>
+    <a class="btn" style="width:100%" data-track="dedicate_main" href="https://lightthehoan.com/dedicate-a-bulb/#options" target="_blank" rel="noopener">💡 Dedicate a Bulb</a>
+    <a class="gift-link" data-track="dedicate_gift" href="https://lightthehoan.com/dedicate-a-bulb/#options" target="_blank" rel="noopener">🎁 Give it as a holiday gift</a>
+  </section>
+
+  <!-- CODE THE HOAN — STEM youth program -->
+  <section class="card card-donate" id="codehoan">
+    <h3>Support STEM Youth — Code the Hoan</h3>
+    <p class="lede">Help fund Light the Hoan's youth STEM program through Code the Hoan.</p>
+    <a class="btn secondary" style="width:100%;justify-content:center" data-track="code_the_hoan" href="https://donate.lightthehoan.com/forms/code-the-hoan-donation-form" target="_blank" rel="noopener">Support Code the Hoan →</a>
+  </section>
+
+  <!-- WHY IT MATTERS — draft copy, swap in the client's final copy + photo when sent -->
+  <section class="card card-donate" id="whyMatters">
+    <h3>Why Light the Hoan</h3>
+    <p class="lede" style="margin-bottom:0">Light the Hoan brings Milwaukee together every winter — a shared moment of community, a canvas for local creativity, and a reason to connect under one bridge. Your support helps keep the Hoan lit, year after year.</p>
+  </section>
+
+  <!-- EMAIL SIGN-UP -->
+  <section class="card card-donate" id="emailSignup">
+    <h3>Stay in the loop</h3>
+    <p class="lede">Get updates from Light the Hoan — new shows, events, and ways to get involved.</p>
+    <form id="emailForm" class="es-row">
+      <div class="bk-input"><i aria-hidden="true">✉️</i><input type="email" id="esEmail" required placeholder="you@example.com"></div>
+      <button type="submit" class="btn">Sign up</button>
+    </form>
+    <div id="esStatus" class="bk-status" hidden></div>
+  </section>
+
   <footer>
     <div class="marks">Light the Hoan&nbsp; × &nbsp;<img src="assets/miller_lite.png" alt="Miller Lite"></div>
-    <div>Powered by <a class="req" href="https://requisor.io" target="_blank" rel="noopener">Requisor AI</a> · a Holidays at the Hoan trial</div>
+    <div>Powered by <a class="req" href="https://requisor.io" target="_blank" rel="noopener">Requisor AI</a></div>
   </footer>
 </div>
 
@@ -263,14 +333,19 @@ footer a.req{color:var(--sky);text-decoration:none;font-weight:600}
 
 <div id="unlock">🔊&nbsp; Tap anywhere to enable sound</div>
 
+<a id="dedicateFab" class="dedicate-fab" data-track="dedicate_fab" href="https://lightthehoan.com/dedicate-a-bulb/#options" target="_blank" rel="noopener">💡&nbsp;Dedicate a Bulb</a>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Vercel Analytics: page views + custom events (e.g. "Dedicate" taps). Only collects
+     once Analytics is turned on for this project in the Vercel dashboard. -->
+<script defer src="/_vercel/insights/script.js"></script>
 <script>
 /* ============ CONFIG — edit for the real event ============ */
 const CONFIG = {
   tz: 'America/Chicago',
   showLenSec: 360,                       // length of the music mix / show
-  // Show start times (local Chicago). 5:00–10:00 PM, every 30 min.
-  schedule: ['17:00','17:30','18:00','18:30','19:00','19:30','20:00','20:30','21:00','21:30','22:00'],
+  // Show start times (local Chicago). 5:00–9:00 PM, every 30 min.
+  schedule: ['17:00','17:30','18:00','18:30','19:00','19:30','20:00','20:30','21:00'],
   // The mix that plays at each show. For the real event use ONE licensed mix for every slot:
   //   singleMix: 'audio/holiday-mix.mp3'
   // These 3 originals rotate so the demo has variety:
@@ -382,12 +457,15 @@ function showSlide(i){ document.querySelectorAll('.slide').forEach(s=>s.classLis
 
 /* ---- render ---- */
 function swap(id){ for(const k of ['live','wait']) $('#card-'+k).hidden = (k!==id); }
-let vizRAF=0;
+let vizRAF=0, lastPhase=null, justEndedUntil=0;
 function render(force){
   const mdl=model();
+  if(lastPhase==='live' && mdl.phase==='wait') justEndedUntil = nowSec()+90; // show a soft dedicate prompt right after a show
+  lastPhase = mdl.phase;
 
   if(mdl.phase==='live'){
     swap('live');
+    $('#dedicateFab').hidden = true; // keep the screen calm during a show — no popups or prompts
     // audio
     const want=mdl.track;
     if(curSrc!==want){ curSrc=want; au.src=want; try{au.load()}catch(e){} }
@@ -397,17 +475,32 @@ function render(force){
     }
     au.muted=muted;
     $('#liveName').textContent = `Show ${mdl.showNo} · ${fmtClock(mdl.startSec)}`;
-    $('#liveSub').textContent = CONFIG.singleMix ? 'Holidays at the Hoan' : `Holiday Mix ${((mdl.idx)%CONFIG.tracks.length)+1}`;
+    $('#liveSub').textContent = CONFIG.singleMix ? 'Holiday Lites on the Hoan' : `Holiday Mix ${((mdl.idx)%CONFIG.tracks.length)+1}`;
     const el=mdl.offset, rem=LEN-mdl.offset;
     $('#elapsed').textContent=fmtDur(el); $('#remain').textContent='-'+fmtDur(rem);
     $('#trackFill').style.width=(Math.min(el/LEN,1)*100)+'%';
     if(!vizRAF){ sizeViz(); drawViz(); }
   } else {
     swap('wait');
+    $('#dedicateFab').hidden = false;
     hideUnlockHint();
     if(!au.paused) au.pause();
-    $('#waitLbl').textContent = mdl.tomorrow ? 'Shows resume' : 'Next show in';
-    $('#waitCount').textContent = mdl.tomorrow ? fmtClock(mdl.nextSec) : fmtCount(mdl.until);
+    const waitHint = $('#waitHint'), t = nowSec();
+    if(t < justEndedUntil){
+      $('#waitLbl').textContent = 'Loved that?';
+      $('#waitCount').textContent = '🎉';
+      waitHint.hidden = false;
+      waitHint.innerHTML = 'Dedicate a bulb before the next show. <a href="#dedicate">Dedicate now →</a>';
+    } else if(!mdl.tomorrow && mdl.until<=60){
+      $('#waitLbl').textContent = 'Show starting soon';
+      $('#waitCount').textContent = fmtCount(mdl.until);
+      waitHint.hidden = false;
+      waitHint.textContent = 'Keep this page open — it starts automatically.';
+    } else {
+      $('#waitLbl').textContent = mdl.tomorrow ? 'Shows resume' : 'Next show in';
+      $('#waitCount').textContent = mdl.tomorrow ? fmtClock(mdl.nextSec) : fmtCount(mdl.until);
+      waitHint.hidden = true;
+    }
     $('#waitNextTime').textContent = fmtClock(mdl.nextSec);
   }
 }
@@ -479,6 +572,7 @@ async function submitBooking(e){
     return;
   }
   setBkStatus('ok', `✅ You're booked for <b>${fmtClock(toSec(payload.show_time))}</b> on <b>${fmtDateLabel(payload.show_date)}</b>. We'll remind you before it starts!`);
+  trackEvent('booking_reserved');
   e.target.reset(); populateBookingForm();
   setTimeout(celebrateBooking, 1100);
 }
@@ -500,6 +594,29 @@ function celebrateBooking(){
   setTimeout(finishLeave, reduce ? 0 : 550); // fallback in case the animation never fires
 }
 
+/* ---- email sign-up (Supabase-backed, same project as bookings) ---- */
+async function submitEmailSignup(e){
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]'), status = $('#esStatus');
+  const setStatus = (kind, text) => { status.hidden=false; status.className='bk-status '+kind; status.textContent=text; };
+  if(!sb){ setStatus('err', "⚠️ Sign-up isn't connected yet."); return; }
+  const email = $('#esEmail').value.trim().toLowerCase();
+  btn.disabled = true; setStatus('loading', '⏳ Signing up…');
+  const { error } = await sb.from('email_signups').insert({ email });
+  btn.disabled = false;
+  if(error){
+    setStatus(error.code === '23505' ? 'warn' : 'err',
+      error.code === '23505' ? "You're already on the list!" : '⚠️ Something went wrong — please try again.');
+    return;
+  }
+  setStatus('ok', "✅ You're in! We'll keep you posted.");
+  trackEvent('email_signup');
+  e.target.reset();
+}
+
+/* ---- lightweight analytics (Vercel Analytics custom events) ---- */
+function trackEvent(name){ try{ window.va && window.va('event', { name }); }catch(e){} }
+
 /* ---- preview ---- */
 function setPreview(kind){
   if(kind==='off'){ virtual=null; curSrc=''; au.pause(); return; }
@@ -510,14 +627,14 @@ function setPreview(kind){
 }
 
 /* ---- boot ---- */
-// TEMP TEST OVERRIDE: makes the 5:00 PM show start 10s after page load, instead of waiting for the real time.
-// Remove this line (and the virtual clock goes back to real Chicago time) once testing is done.
-virtual = {baseSec: starts[0]-10, baseReal: Date.now()};
 function boot(){
   buildDots(); showSlide(0); sizeViz(); sizeSpark(); drawSpark();
   populateBookingForm(); $('#bookForm').addEventListener('submit', submitBooking);
+  $('#emailForm').addEventListener('submit', submitEmailSignup);
   $('#muteBtn').addEventListener('click', ()=>setMuted(!muted));
   $('#unlock').addEventListener('click', unlockAudio);
+  // fire an analytics event whenever a dedicate/donate link is tapped
+  document.querySelectorAll('[data-track]').forEach(el=>el.addEventListener('click', ()=>trackEvent(el.dataset.track)));
   // any interaction with the page unlocks sound if the browser blocked autoplay
   ['pointerdown','keydown'].forEach(ev=>addEventListener(ev, unlockAudio, {once:true}));
   armAudio(); // best-effort: works immediately on browsers that allow it, no tap needed

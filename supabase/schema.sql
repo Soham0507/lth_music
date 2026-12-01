@@ -1,5 +1,6 @@
 -- Run once in your Supabase project's SQL editor (Dashboard → SQL Editor → New query).
--- Stores one "reserve a spot" booking per person for the Holidays at the Hoan listen-along.
+-- Re-running this file is safe — every statement is idempotent (if not exists / create or replace).
+-- Stores bookings and email sign-ups for the Holiday Lites on the Hoan listen-along.
 
 create table if not exists bookings (
   id uuid primary key default gen_random_uuid(),
@@ -32,14 +33,25 @@ create policy "public can reserve a spot"
 -- job described below — should use the Supabase service_role key, which bypasses
 -- RLS by default, server-side only. Never ship the service_role key to the browser.
 
+-- Reminder emails are sent by api/send-reminders.js, a Vercel Cron Job (see
+-- vercel.json) that reads this table with the service_role key (bypassing RLS)
+-- and sets reminder_sent = true once it's mailed each booking via Resend.
+
 -- ---------------------------------------------------------------------------
--- NOT built yet: reminder emails ("reserve + reminds you before it starts").
--- That needs two more pieces beyond this table:
---   1. A transactional email provider (e.g. Resend/SendGrid/Postmark) + API key.
---   2. A scheduled job (Supabase Edge Function on pg_cron, or a Vercel Cron Job
---      calling a serverless API route) that runs every few minutes, selects
---      bookings whose show_date/show_time is coming up and reminder_sent = false,
---      sends the email, then sets reminder_sent = true.
--- Flagging this so it isn't mistaken for already working — see the chat for the
--- full resource list.
+-- Email sign-ups ("Stay in the loop")
 -- ---------------------------------------------------------------------------
+create table if not exists email_signups (
+  id uuid primary key default gen_random_uuid(),
+  email text not null,
+  created_at timestamptz not null default now()
+);
+
+create unique index if not exists email_signups_unique on email_signups (lower(email));
+
+alter table email_signups enable row level security;
+
+create policy "public can sign up"
+  on email_signups for insert
+  to anon
+  with check (true);
+-- No SELECT policy here either — same reasoning as bookings above.
