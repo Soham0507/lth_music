@@ -13,10 +13,12 @@ create table if not exists bookings (
   constraint show_time_format check (show_time ~ '^[0-2][0-9]:[0-5][0-9]$')
 );
 
--- One active reservation per person across the whole event (case-insensitive email match).
--- This is what enforces "1 person, 1 slot" — a second insert with the same email fails
--- with Postgres error 23505, which the front end turns into a friendly message.
-create unique index if not exists bookings_one_per_person on bookings (lower(email));
+-- Each specific night+time slot can only be reserved once, first come first served.
+-- The same person CAN book multiple different slots — only the (date, time) pair has
+-- to be unique. A duplicate insert fails with Postgres error 23505, which the front
+-- end turns into a "that slot is already booked" message.
+drop index if exists bookings_one_per_person; -- old rule: 1 person, 1 slot total (replaced below)
+create unique index if not exists bookings_one_per_slot on bookings (show_date, show_time);
 
 alter table bookings enable row level security;
 

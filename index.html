@@ -229,7 +229,7 @@ footer a.req{color:var(--sky);text-decoration:none;font-weight:600}
     <section class="card card-book" id="book">
       <div class="bk-badge"><span class="dot"></span>Reserve your spot</div>
       <h2 class="bk-title">Save your night<br><em>on the bridge</em></h2>
-      <p class="lede">One reservation per person — pick a night and a show time and we'll remind you right before it starts.</p>
+      <p class="lede">Each night &amp; time slot can only be reserved once — book as many different shows as you like, and we'll remind you right before each one starts.</p>
       <form id="bookForm">
         <label class="bk-field"><span>Name</span>
           <div class="bk-input"><i aria-hidden="true">👤</i><input type="text" id="bkName" required autocomplete="name" placeholder="Your name"></div>
@@ -573,7 +573,7 @@ async function submitBooking(e){
   btn.disabled = false;
   if(error){
     setBkStatus('warn', (error.code === '23505')
-      ? `You already have a reservation on this email — check <b>${payload.email}</b> for the details.`
+      ? `That night &amp; time is already booked by someone else — please pick a different slot.`
       : '⚠️ Something went wrong — please try again.');
     return;
   }
